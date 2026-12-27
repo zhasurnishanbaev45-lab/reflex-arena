@@ -1,0 +1,737 @@
+.doors,
+.coreSplit,
+.combat,
+.coreTv,
+.corePage,
+.tvGrid,
+.coreHealth > div,
+.coreBoard > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+}
+.doors {
+  flex-wrap: wrap;
+  margin-bottom: 1vh;
+}
+.doors .coreDoor {
+  align-self: stretch;
+  background: linear-gradient(115deg, #172246ee, #341e5fee);
+  border: 1px solid #c1adff;
+  box-shadow: 0 0 32px #905aff44;
+  font: 900 clamp(15px, 1.15vw, 23px) var(--display);
+  padding-inline: 1.7em;
+  text-transform: uppercase;
+}
+.coreDoor span {
+  font-size: 1.65em;
+  color: #cdb4ff;
+}
+.hero .row {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.corePage,
+.combat,
+.coreTv {
+  min-height: 100svh;
+  flex-direction: column;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 44% 45%, #122e55, transparent 65%),
+    linear-gradient(#050819, #061126);
+  padding: 3vw;
+  overflow-wrap: anywhere;
+  isolation: isolate;
+}
+.corePage:before,
+.coreTv:before,
+.combat:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, #70dfff09 0 1px, transparent 1px 54px),
+    repeating-linear-gradient(#70dfff09 0 1px, transparent 1px 54px);
+  mask-image: linear-gradient(transparent, #000, transparent);
+}
+.corePage > .hud {
+  max-width: 1120px;
+}
+.coreSplit {
+  width: min(1120px, 100%);
+  margin: auto;
+  gap: 6vw;
+}
+.coreSplit section {
+  width: 46%;
+  min-width: 0;
+}
+.coreSplit section + section {
+  background: #091528ed;
+  border: 1px solid #335176;
+  border-radius: 24px;
+  padding: clamp(18px, 3vw, 48px);
+  text-align: left;
+  display: grid;
+  gap: 16px;
+}
+.coreSplit h3,
+.coreSplit p,
+.combat p {
+  margin: 0;
+}
+.coreSplit input {
+  width: 100%;
+}
+.phase1 {
+  --energy: #53e4ff;
+}
+.phase2 {
+  --energy: #c09aff;
+}
+.phase3 {
+  --energy: #ffad5e;
+}
+.reactor {
+  width: min(100%, 46vh);
+  height: auto;
+  color: var(--energy);
+  filter: drop-shadow(
+    0 0 15px color-mix(in srgb, currentColor 48%, transparent)
+  );
+}
+.orbit {
+  animation: spin 32s linear infinite;
+}
+.phase2 .orbit {
+  animation-duration: 19s;
+}
+.phase3 .orbit {
+  animation-duration: 10s;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.won .reactor {
+  animation: nova 1.8s ease-out;
+  color: #ffda84;
+}
+@keyframes nova {
+  40% {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 45px gold);
+  }
+}
+.coreHealth > div,
+.coreBoard > div {
+  justify-content: space-between;
+}
+.coreHealth > div:first-child {
+  color: var(--energy);
+  text-align: left;
+}
+.coreHealth b + b {
+  text-align: right;
+}
+.coreHealth .hp {
+  display: block;
+  background: #192742;
+  height: 1em;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 0.55em 0;
+  border: 1px solid #5879a1;
+  position: relative;
+}
+.hp:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 29.8%,
+    #071124 30% 30.2%,
+    transparent 30.2% 69.8%,
+    #071124 70% 70.2%,
+    transparent 70.2%
+  );
+}
+.hp i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #467bff, var(--energy));
+  transition: width 0.55s;
+}
+.coreTv {
+  padding: 4vh 6vw;
+  gap: 2vh;
+  font-size: clamp(18px, min(2.3vw, 4vh), 52px);
+}
+.coreTv small,
+.combat small,
+.coreSplit small {
+  justify-content: center;
+}
+.coreTv small {
+  font-size: 0.65em;
+  letter-spacing: 0.13em;
+}
+.coreTv h2 {
+  font-size: 2.45em;
+}
+.coreTv .coreHealth {
+  width: 100%;
+}
+.tvGrid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+}
+.tvGrid h2 {
+  font-size: 1.18em;
+  margin: 0.6em 0 1.4em;
+}
+.tvGrid .reactor {
+  width: min(100%, 43vh);
+  justify-self: center;
+}
+.coreBoard {
+  font-size: 0.83em;
+}
+.coreBoard > div {
+  border-bottom: 1px solid #335176;
+  padding: 0.36em 0;
+  text-align: left;
+}
+.communityDesk section,
+.communityDesk details {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.communityDesk input,
+.communityDesk select {
+  max-width: 55%;
+}
+.communityDesk article,
+.communityDesk .row {
+  flex-wrap: wrap;
+}
+.combat {
+  gap: 1.5vh;
+  padding: 12px;
+  user-select: none;
+}
+.combat section {
+  display: grid;
+  gap: 6px;
+  width: min(95%, 460px);
+}
+.combat strong {
+  font-size: clamp(21px, 3.3vh, 36px);
+}
+.orbitGrid {
+  position: relative;
+  width: min(92vw, 64svh, 620px);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 4%;
+  align-items: center;
+  justify-items: center;
+}
+.orbitGrid .reactor {
+  width: 51%;
+  position: absolute;
+  pointer-events: none;
+}
+.orbitGrid button {
+  position: relative;
+  font-size: clamp(30px, 5vh, 56px);
+  width: 92%;
+  height: 92%;
+  padding: 0;
+  border-radius: 25%;
+  border: 2px solid #669bc8;
+  background: #10223e;
+  touch-action: none;
+  transition: none;
+}
+.orbitGrid button span {
+  font: 600 15px sans-serif;
+  position: absolute;
+  top: 5%;
+  left: 12%;
+}
+.orbitGrid button.lit {
+  background: #6cf4ff;
+  color: #06132a;
+  box-shadow: 0 0 30px #52deff77;
+}
+.orbitGrid button:nth-of-type(1),
+.orbitGrid button:nth-of-type(3) {
+  transform: translateY(48%);
+}
+.orbitGrid button:nth-of-type(4) {
+  grid-column: 3;
+  transform: translateY(48%);
+}
+.orbitGrid button:nth-of-type(5) {
+  grid-column: 2;
+  grid-row: 3;
+}
+.orbitGrid button:nth-of-type(6) {
+  grid-column: 1;
+  grid-row: 3;
+  transform: translateY(-48%);
+}
+@media (max-width: 760px) {
+  .doors {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .doors button {
+    min-height: 56px;
+    width: min(86vw, 340px);
+  }
+  .hero .row {
+    max-width: 360px;
+  }
+  .coreSplit {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .coreSplit section {
+    width: 100%;
+  }
+  .coreSplit .reactor {
+    width: min(36vw, 22vh);
+  }
+  .corePage {
+    justify-content: flex-start;
+  }
+  .corePage .coreSplit {
+    margin: 0;
+  }
+  .coreHealth {
+    font-size: 0.88em;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .combat {
+    flex-direction: row;
+    gap: 4vw;
+  }
+  .combat section {
+    width: 40vw;
+  }
+  .orbitGrid {
+    width: min(88svh, 47vw);
+  }
+  .hero .row {
+    max-width: 100%;
+  }
+  .doors {
+    flex-direction: row;
+  }
+  .doors button {
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit,
+  .won .reactor {
+    animation: none;
+  }
+  .hp i {
+    transition: none;
+  }
+}
+.still .orbit,
+.still .won .reactor {
+  animation: none;
+}
+.still .hp i {
+  transition: none;
+}
+
+.coreSplit .share select {
+  max-width: 100%;
+  width: 100%;
+}
+.coreSplit section + section {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 500px) {
+  .hero .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(86vw, 340px);
+    gap: 2px 8px;
+    border-radius: 12px;
+    background: #051227ad;
+    margin-top: 6px;
+  }
+  .hero .help {
+    min-height: 44px;
+  }
+}
+.contrast .orbitGrid button:not(.lit) {
+  background: #000;
+  border-color: white;
+}
+.contrast .orbitGrid .lit {
+  background: #fff;
+  color: #000;
+}
+.contrast .corePage p,
+.contrast .combat p {
+  color: white;
+}
+.coreTv .tvGrid > * {
+  min-width: 0;
+}
+.coreTv .tvGrid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+}
+.coreTv .coreBoard div {
+  gap: 0.5em;
+}
+.coreTv .coreBoard span {
+  overflow-wrap: anywhere;
+}
+.coreTv .coreBoard strong {
+  white-space: nowrap;
+}
+.coreTv .tvGrid p {
+  margin: 0.6em 0;
+}
+
+/* 3.4 arena lighting and broadcast */
+.station {
+  padding: 14px 18px;
+  background: #10283c;
+  border-left: 4px solid var(--cyan);
+  text-align: left;
+}
+.communityDesk > summary {
+  font-size: 1.17em;
+  font-weight: 800;
+}
+.communityDesk section > details {
+  max-height: 48vh;
+  overflow: auto;
+}
+.communityDesk section > details summary {
+  position: sticky;
+  top: 0;
+  background: #091628;
+  z-index: 1;
+}
+.quickMute {
+  position: absolute;
+  right: 2vw;
+  top: 2vh;
+  font-size: 15px;
+  min-height: 44px;
+}
+.impactSummary {
+  border-left: 3px solid var(--cyan);
+  padding-left: 1rem;
+}
+.coreTv,
+.combat {
+  background:
+    radial-gradient(
+      ellipse at 50% 54%,
+      color-mix(in srgb, var(--energy, #53e4ff) 14%, #081328),
+      transparent 55%
+    ),
+    #040a18;
+}
+.coreTv {
+  padding: 3vh 5vw;
+  gap: 1.6vh;
+  font-size: clamp(16px, min(2.12vw, 3.8vh), 90px);
+}
+.coreTv > small {
+  letter-spacing: 0.2em;
+}
+.coreTv > h2 {
+  font-size: 2.3em;
+}
+.coreTv .hp {
+  height: 1.05em;
+  border: 0;
+  background: #1a2c43;
+}
+.coreTv .coreHealth {
+  font-weight: 700;
+}
+.coreTv .coreHealth b:first-child {
+  text-transform: uppercase;
+}
+.coreTv .tvGrid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 2vw;
+}
+.stageCore {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.stageCore .reactor {
+  width: min(100%, 44vh);
+}
+.announcer h2 {
+  margin: 0.3em 0 0.6em;
+  font-size: 1.38em;
+}
+.announcer .feed strong {
+  font-size: 1.4em;
+  color: white;
+}
+.feed b {
+  display: block;
+  color: var(--gold);
+  font-size: 1.04em;
+}
+.feed small {
+  color: var(--gold);
+}
+.ticker {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6em;
+  align-items: center;
+  border-top: 1px solid #426086;
+  padding-top: 0.75em;
+  font-size: 0.84em;
+  font-weight: 700;
+}
+.ticker span:last-child {
+  color: var(--energy);
+  text-align: right;
+}
+.coreTv .coreBoard > div:first-of-type {
+  color: var(--gold);
+  font-weight: 800;
+}
+.coreTv .coreBoard > div:first-of-type strong {
+  color: inherit;
+}
+.coreTv .coreBoard small {
+  font-size: 0.82em;
+}
+.phaseIntro {
+  position: absolute;
+  bottom: 6%;
+  text-transform: uppercase;
+  font: 900 0.85em var(--display);
+  background: #051226;
+  padding: 0.6em 1em;
+  color: var(--energy);
+  animation: reveal 0.65s ease-out;
+}
+.reactor .shellOrbit {
+  animation: spin 46s linear infinite reverse;
+}
+.nucleus {
+  animation: charge 3.6s ease-in-out infinite alternate;
+}
+.phase2 .nucleus {
+  animation-duration: 1.8s;
+}
+.phase2 .shellOrbit {
+  animation-duration: 18s;
+  stroke-dasharray: 14 10;
+}
+.phase3 .nucleus {
+  animation-duration: 1.1s;
+}
+.phase3 .shellOrbit {
+  animation-duration: 12s;
+}
+@keyframes charge {
+  to {
+    transform: scale(1.1);
+  }
+}
+.shock {
+  opacity: 0;
+}
+.hit .shock {
+  animation: wave 0.45s ease-out;
+}
+.hit .nucleus {
+  filter: drop-shadow(0 0 7px currentColor);
+}
+.impactLabel {
+  position: absolute;
+  pointer-events: none;
+  font: 900 clamp(38px, 6vmin, 92px) sans-serif;
+  color: #fff;
+  text-shadow: 0 2px 9px #010914;
+  z-index: 1;
+}
+.miss .impactLabel {
+  color: #ff97a4;
+}
+.miss .combat,
+.combat.miss strong {
+  color: #ff97a4;
+}
+.shake .hit .reactor {
+  animation: knock 0.19s ease-out;
+}
+@keyframes knock {
+  35% {
+    transform: translate(2px, -2px);
+  }
+  70% {
+    transform: translate(-1px, 1px);
+  }
+}
+@keyframes wave {
+  from {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.73);
+  }
+}
+.won .shock {
+  animation: wave 1.15s ease-out;
+}
+.won .nucleus {
+  animation: collapse 1.8s ease-in-out;
+}
+.won .shellOrbit {
+  animation: wave 1.8s ease-out;
+}
+.won > h2,
+.won .coreSplit h2:first-of-type {
+  animation: reveal 1.6s ease-out;
+  color: var(--gold);
+}
+@keyframes collapse {
+  25% {
+    transform: scale(1.22);
+  }
+  62% {
+    transform: scale(0.1);
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes reveal {
+  0%,
+  35% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.combat .orbitGrid .reactor {
+  pointer-events: none;
+}
+.orbitGrid .impactLabel {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.combat section small {
+  color: var(--energy);
+}
+.combat .lit {
+  border-color: white;
+}
+.combat .orbitGrid button.lit {
+  background: var(--energy);
+  color: #020a17;
+}
+.combat .orbitGrid button:focus-visible {
+  outline-offset: 1px;
+}
+.hero p {
+  max-width: 38em;
+  padding-inline: 0.5em;
+}
+.hero .coreDoor {
+  background: #182746;
+  border-color: #70ddff;
+}
+.hero .coreDoor span {
+  color: #60efff;
+}
+.hero .coreDoor:hover {
+  background: #213d65;
+}
+@media (max-width: 690px) and (orientation: portrait) {
+  .coreTv {
+    gap: 2vh;
+  }
+  .coreTv .tvGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 3vh;
+  }
+  .stageCore .reactor {
+    width: min(26vh, 40vw);
+  }
+  .coreTv .coreBoard {
+    grid-column: 1/-1;
+    font-size: 1em;
+  }
+  .coreTv .coreBoard > div {
+    padding: 0.22em 0;
+  }
+  .ticker {
+    flex-direction: column;
+    font-size: 1em;
+  }
+  .coreTv > h2 {
+    font-size: 7vw;
+  }
+  .coreTv small {
+    font-size: 0.76em;
+  }
+}
+@media (max-height: 540px) {
+  .quickMute {
+    top: 0;
+    right: auto;
+    left: 0;
+    padding: 4px 12px;
+  }
+  .coreTv {
+    font-size: min(2.15vw, 3.9vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reactor *,
+  .reactor,
+  .won h2,
+  .phaseIntro {
+    animation: none !important;
+  }
+}
+.still .reactor *,
+.still .reactor,
+.still .won h2,
+.still .phaseIntro {
+  animation: none !important;
+}

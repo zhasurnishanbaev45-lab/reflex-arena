@@ -34,6 +34,7 @@ export function mount(
   function pointer(ev: PointerEvent) {
     if (
       !practice &&
+      controls !== "Any" &&
       (controls === "Touch"
         ? ev.pointerType !== "touch"
         : ev.pointerType !== "mouse" ||
@@ -49,7 +50,7 @@ export function mount(
   }
   function keys(ev: KeyboardEvent) {
     if (
-      (practice || controls === "Mouse + keys") &&
+      (practice || controls === "Any" || controls === "Mouse + keys") &&
       !ev.repeat &&
       /^[1-9]$/.test(ev.key) &&
       e.round !== 0
@@ -91,6 +92,8 @@ export function mount(
         e.flash,
         e.targets.length,
         e.s.errors,
+        e.s.early,
+        e.elapsed < e.earlyUntil,
         e.s.hits,
         e.impact.id,
         active,
@@ -119,14 +122,15 @@ export function mount(
             .setVisible(true);
         } else {
           if (kind === 0) {
-            g.fillCircle(x, y, radius).strokeCircle(x, y, radius);
+            const size = e.round ? radius : e.ring - 6;
+            g.fillCircle(x, y, size).strokeCircle(x, y, size);
             if (!e.round)
               g.lineStyle(9, c, 0.12)
-                .strokeCircle(x, y, 55)
+                .strokeCircle(x, y, e.ring)
                 .fillStyle(c)
                 .fillCircle(x, y, 16)
                 .lineStyle(2, c)
-                .strokeCircle(x, y, 31);
+                .strokeCircle(x, y, Math.min(31, e.ring - 10));
           }
           if (kind === 1) {
             const { top, base, halfWidth } = triangle;

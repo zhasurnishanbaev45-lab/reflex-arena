@@ -95,7 +95,10 @@ input[type="checkbox"] {
 }
 button,
 a {
-  transition: 0.18s;
+  transition:
+    color 0.18s,
+    background-color 0.18s,
+    border-color 0.18s;
   border: 1px solid var(--line);
   background: #11223b;
   border-radius: 10px;

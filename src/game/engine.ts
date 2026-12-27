@@ -1,3 +1,5 @@
+import { scoreV3, type Input, type Rules } from "../scoring/v3";
+import { adjust } from "./training";
 import { decisionHit } from "./geometry";
 import { empty, random, score, sum } from "../scoring";
 export type Phase =
@@ -24,13 +26,21 @@ export class Engine {
   get stage() {
     return Math.floor(this.slot / 12) + 1;
   }
-  stats = [empty(), empty(), empty()];
+  events: Input[] = [];
+  levels: number[] = [];
+  private startHits = 0;
+  private startErrors = 0;
+  get ring() {
+    return this.levels.length ? [58, 55, 48, 41, 34][this.levels.at(-1)!] : 55;
+  }
+  stats: import("../scoring").Stats[] = [empty(), empty(), empty()];
   targets: Target[] = [];
   sequence: number[] = [];
   step = 0;
   flash = -1;
   feedback = 0;
   feedbackUntil = 0;
+  earlyUntil = 0;
   start: number;
   now: number;
   slot = -1;
@@ -45,7 +55,10 @@ export class Engine {
     public seed: string,
     now: number,
     countdown = 3,
+    public scoringVersion: Rules = "v2",
+    training = false,
   ) {
+    if (training) this.levels = [1];
     this.start = now + countdown * 1000;
     this.now = now;
     this.rng = random(seed);
@@ -54,10 +67,14 @@ export class Engine {
     return this.stats[this.round];
   }
   get points() {
-    return this.stats.map((s, i) => score(i, s));
+    return this.stats.map((s, i) =>
+      this.scoringVersion === "v3" ? scoreV3(i, s) : score(i, s),
+    );
   }
   get elapsed() {
-    return this.now - this.start;
+    return this.scoringVersion === "v3"
+      ? Math.floor(this.now - this.start)
+      : this.now - this.start;
   }
   get left() {
     return Math.ceil(
@@ -92,6 +109,19 @@ export class Engine {
   }
   private wave(slot: number) {
     this.close();
+    if (this.levels.length && this.round === 0 && slot && slot % 9 === 0) {
+      const times = this.s.times.slice(this.startHits);
+      this.levels.push(
+        adjust(
+          this.levels.at(-1)!,
+          times,
+          9 - times.length,
+          this.s.errors - this.startErrors,
+        ),
+      );
+      this.startHits = this.s.hits;
+      this.startErrors = this.s.errors;
+    }
     this.slot = slot;
     this.rng = random(this.seed + "|" + this.round + "|" + slot);
     if (this.round === 0) {
@@ -102,7 +132,10 @@ export class Engine {
             ? 11160 + (slot - 12) * 830
             : 21120 + (slot - 24) * 740;
       this.ready = this.opened;
-      this.hint = "Hit the rings · Avoid ×";
+      this.hint =
+        this.levels.length > 1
+          ? "Hit the rings · Radius " + this.ring
+          : "Hit the rings · Avoid ×";
       const x = 60 + this.rng() * 480,
         y = 60 + this.rng() * 360;
       this.targets.push({ x, y, ok: true, kind: 0, index: 0 });
@@ -150,7 +183,7 @@ export class Engine {
       kind: 4,
       ok: true,
     }));
-    this.opened = this.elapsed;
+    this.opened = this.scoringVersion === "v3" ? this.next : this.elapsed;
     this.ready = this.opened + this.sequence.length * 560;
     this.step = 0;
     this.next = Infinity;
@@ -178,7 +211,11 @@ export class Engine {
     }
   }
   tick(now: number) {
-    if (["pause", "reset", "results"].includes(this.phase) || now < this.now)
+    if (
+      ["pause", "reset", "results"].includes(this.phase) ||
+      !Number.isFinite(now) ||
+      now < this.now
+    )
       return;
     this.now = now;
     if (this.elapsed < 0) return;
@@ -192,6 +229,7 @@ export class Engine {
       this.flash = -1;
       this.feedback = 0;
       this.feedbackUntil = 0;
+      this.earlyUntil = 0;
       if (this.round === 2) this.phase = "results";
       else {
         this.round++;
@@ -227,7 +265,34 @@ export class Engine {
     }
   }
   hit(x: number, y: number, now: number, key?: number) {
+    if (
+      ![now, x, y].every(Number.isFinite) ||
+      now < this.now ||
+      x < 0 ||
+      y < 0 ||
+      x > 600 ||
+      y > 480 ||
+      (key !== undefined &&
+        (!Number.isInteger(key) || key < 0 || key > 8 || this.round === 0))
+    )
+      return;
     this.tick(now);
+    if (this.phase === "play" && this.scoringVersion === "v3") {
+      if (this.events.length >= 4096) return;
+      this.events.push([this.round, this.elapsed, x, y, key ?? -1]);
+      if (
+        this.elapsed < this.ready ||
+        (this.round === 1 && this.next !== Infinity)
+      ) {
+        this.s.early = (this.s.early ?? 0) + 1;
+        this.earlyUntil = Math.min(
+          this.elapsed + 450,
+          this.round === 1 && this.next !== Infinity ? this.next : this.ready,
+        );
+        this.s.streak = 0;
+        return false;
+      }
+    }
     if (
       this.phase !== "play" ||
       this.elapsed < this.ready ||
@@ -243,7 +308,7 @@ export class Engine {
           ? Math.max(Math.abs(x - t.x), Math.abs(y - t.y)) <= 68
           : this.round === 2
             ? decisionHit(t.kind, x - t.x, y - t.y)
-            : Math.hypot(x - t.x, y - t.y) <= 55,
+            : Math.hypot(x - t.x, y - t.y) <= this.ring,
     );
     if (this.round === 1 && (!a || this.next !== Infinity)) return;
     const ok =

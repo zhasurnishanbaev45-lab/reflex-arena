@@ -1,6 +1,6 @@
 {
   "name": "reflex-arena",
-  "version": "2.2.0",
+  "version": "3.4.0-rc.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,9 +8,12 @@
     "build": "tsc --noEmit && vite build && node cache.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run tests/unit",
+    "test": "vitest run tests/unit --exclude '**/.checkpoints/**'",
+    "simulate:community": "vitest run lab/community.test.ts --exclude '**/.checkpoints/**'",
+    "test:endurance": "ENDURANCE=1 playwright test community.spec.ts -g accelerated",
+    "simulate:balance": "vitest run lab/balance.test.ts --exclude '**/.checkpoints/**'",
     "test:e2e": "playwright test",
-    "lint": "eslint src tests",
+    "lint": "eslint src tests lab",
     "format": "prettier --write src tests docs *.json *.ts *.mjs"
   },
   "dependencies": {
@@ -18,6 +21,7 @@
     "@fontsource/orbitron": "^6.0.0",
     "lucide-react": "^1.96.0",
     "phaser": "^3.90.0",
+    "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -27,6 +31,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
+    "jsqr": "^1.4.0",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.77.0",

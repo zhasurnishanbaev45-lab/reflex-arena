@@ -12,7 +12,7 @@ export const recordings = {
 } as const;
 type Clip = keyof typeof recordings;
 type Effect = Exclude<Clip, "menu">;
-type Levels = { volume: number; music: number; mute: boolean };
+type Levels = { master?: number; volume: number; music: number; mute: boolean };
 
 export function victory(total: number, ghost?: number, previous?: number) {
   return (ghost !== undefined && total > ghost) || total > (previous ?? 0);
@@ -82,7 +82,9 @@ export class Sound {
 
   private async load(clip: Clip, ctx: AudioContext) {
     try {
-      const response = await fetch("/audio/" + recordings[clip]);
+      const response = await fetch(
+        import.meta.env.BASE_URL + "audio/" + recordings[clip],
+      );
       if (!response.ok) return;
       this.buffers.set(
         clip,
@@ -99,10 +101,11 @@ export class Sound {
     this.menu = menu;
     if (!this.bus) return;
     const { master, effects } = this.bus;
-    master.gain.value = levels.mute ? 0 : 1;
+    master.gain.value = levels.mute ? 0 : (levels.master ?? 100) / 100;
     // Eight simultaneous WAVs at the supplied peak (<0.45) stay below full scale.
     effects.gain.value = levels.volume / 400;
-    if (levels.mute || !levels.volume) this.stopEffects();
+    if (levels.mute || levels.master === 0 || !levels.volume)
+      this.stopEffects();
     this.syncMusic();
   }
 
@@ -111,7 +114,11 @@ export class Sound {
     if (!this.bus || !buffer) return;
     const { context, music } = this.bus;
     const now = context.currentTime;
-    const enabled = this.menu && !this.levels.mute && this.levels.music > 0;
+    const enabled =
+      this.menu &&
+      this.levels.master !== 0 &&
+      !this.levels.mute &&
+      this.levels.music > 0;
     if (!enabled && !this.loop) return;
     const gain = music.gain;
     const current = gain.value;
@@ -141,6 +148,7 @@ export class Sound {
       !this.bus ||
       !buffer ||
       this.levels.mute ||
+      this.levels.master === 0 ||
       !this.levels.volume ||
       this.bus.context.state !== "running"
     )

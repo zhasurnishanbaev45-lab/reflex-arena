@@ -1,4 +1,5 @@
-import { rank, version, type Result } from "./scoring";
+import { ruleFor } from "./scoring/v3";
+import { rank, type Result } from "./scoring";
 
 export type Rival = Pick<Result, "name" | "id"> & { timeline: number[] };
 
@@ -26,7 +27,7 @@ export function bestRival(
       (r) =>
         r.complete &&
         !r.practice &&
-        r.version === version &&
+        r.version === ruleFor(competition) &&
         r.competition === competition &&
         r.seed === competition,
     )
@@ -36,4 +37,15 @@ export function bestRival(
 }
 export function rivalScore(r: Rival, seconds: number) {
   return r.timeline[Math.min(90, Math.floor(seconds)) - 1] ?? 0;
+}
+
+export function leadChanges(points: number[], r: Rival) {
+  let last = 0,
+    changes = 0;
+  points.forEach((p, i) => {
+    const direction = Math.sign(p - r.timeline[i]);
+    if (direction && last && direction !== last) changes++;
+    if (direction) last = direction;
+  });
+  return changes;
 }

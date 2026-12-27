@@ -24,3 +24,32 @@ Internal tiers start at Rookie 0, Contender 750, Challenger 1,500, Elite 2,100 a
 ## Ghost comparison
 
 Reflex Arena 2.1 uses rules v2 because hit detection changed. The point formula is unchanged. Archived v1 scores never enter current comparisons. The difference is the current score minus the latest one-second rival sample. Bonuses and penalties apply independently to each recorded run. The comparison has no scoring effect. The first compatible recording can be below a higher legacy score that lacks samples.
+
+## Live Arena and Reflex Profile in 3.0
+
+Scoring remains v2. Tournament seeds combine the event ID, version, fixed controls and Q or F. Qualification takes each registered alias's best completed attempt using the full tie order above. Closing freezes that list. Take up to the configured number of unique finishers, including fewer than four when needed. The final starts with zero points on its own schedule. Only final scores determine the podium. A focus interruption discards a run. The 3.1 start transaction consumes a tournament attempt before countdown. Only a reasoned operator restoration returns a DNF allowance. Keep the display, browser and hardware fixed. Frame delivery, display refresh and input latency can differ even with identical schedules.
+
+The profile reads the completed run. Successes include whole correct memory sequences. Misses count expired rings and matching shapes. Best streak is the largest round streak. Each axis is rounded to an integer after clamping to 0–100.
+
+| Axis | Calculation |
+| --- | --- |
+| Speed | 100 × (900 − median successful ring time in ms) / 650 |
+| Accuracy | Rounded mean of the three round accuracies as percentages |
+| Memory | 100 × completed sequence tiles / 25 |
+| Decision | 100 × correct shapes / 45 |
+| Consistency | 100 × (1 − mean absolute distance in ms from the recorded median / 325) |
+
+Speed requires one timed hit and consistency requires two. Missing axes show N/A. A style requires complete axes, two ring hits and five successes overall. All-Rounder requires all five axes ≥60 with a spread ≤15. Otherwise the largest of the first four wins. Equal values prefer Speedster (speed), Sharpshooter (accuracy), Mastermind (memory), then Strategist (decision). The profile gives one practice tip for that run. These are game labels only, with no clinical, cognitive or population interpretation.
+
+Ranked history uses the same normalized alias, competition and rules. Progression is the running maximum, average accuracy is the rounded mean across attempts and trend is latest minus first total. Practice and shared races do not add history.
+
+## 3.1.0 event policy and balance baseline
+
+Rules v2, score caps, round lengths and deadlines remain unchanged. A DNF consumes an attempt and contributes no score. Only eligible committed finishes earn placements. Friend input is automatic, with pointer in round one and optional digits in the last two. Cross-input comparisons have no official standing.
+
+Run `npm run test -- game.test.ts rival.test.ts` for the ideal 10 ms input simulation and 300 seeded sessions with variable intervals and offsets. The ideal simulation reaches 1,000 per round. Capped throughput can mask further improvement. Score saturation is reserved for 3.2. These simulations are not measurements of real participants.
+
+
+## 3.2 extension
+
+The prior rules remain available for historical competitions. New events use [V3](SCORING-V3.md). The engine captures round-local inputs. The replay module regenerates a fixed game on validation. Practice alone can adapt through game/training.ts. See [profile calculations](SKILL-PROFILE.md), [local integrity](ANTI-CHEAT.md) and [migration](DATA-MIGRATION.md).

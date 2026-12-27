@@ -1,7 +1,9 @@
+import { inputs } from "../event/model";
 import { today } from "../heats";
 import { type Result, rank, valid } from "../scoring";
 export { competition, today } from "../heats";
 export const defaults = {
+  scoringVersion: "v3" as "v2" | "v3",
   event: "Daily Arena",
   heat: "",
   rotation: 0,
@@ -11,6 +13,8 @@ export const defaults = {
   practice: true,
   countdown: 3,
   timeout: 60,
+  shake: false,
+  master: 100,
   volume: 40,
   music: 15,
   mute: false,
@@ -21,11 +25,43 @@ export const defaults = {
 export function preferences(): typeof defaults {
   try {
     const saved = JSON.parse(localStorage.getItem("settings") || "{}");
-    return {
-      ...defaults,
-      music: saved.volume === 0 ? 0 : defaults.music,
-      ...saved,
-    };
+    const next = { ...defaults };
+    if (
+      saved.scoringVersion === "v2" ||
+      (!saved.scoringVersion && saved.controls)
+    )
+      next.scoringVersion = "v2";
+    for (const key of [
+      "shake",
+      "mute",
+      "practice",
+      "reduced",
+      "contrast",
+    ] as const)
+      if (typeof saved[key] === "boolean") next[key] = saved[key];
+    for (const key of ["pin", "event", "date", "heat"] as const)
+      if (typeof saved[key] === "string") next[key] = saved[key];
+    if (inputs.includes(saved.controls)) next.controls = saved.controls;
+    if (saved.volume === 0) next.music = 0;
+    for (const [key, min, max] of [
+      ["countdown", 1, 10],
+      ["timeout", 15, 600],
+      ["volume", 0, 100],
+      ["master", 0, 100],
+      ["music", 0, 100],
+      ["rotation", 0, Number.MAX_SAFE_INTEGER],
+    ] as const)
+      if (
+        Number.isSafeInteger(saved[key]) &&
+        saved[key] >= min &&
+        saved[key] <= max
+      )
+        next[key] = saved[key];
+    if (Array.isArray(saved.catalog))
+      next.catalog = saved.catalog.filter(
+        (id: unknown) => typeof id === "string",
+      );
+    return next;
   } catch {
     return defaults;
   }
@@ -46,18 +82,22 @@ const channel =
     : null;
 export function watch(refresh: () => void) {
   channel?.addEventListener("message", refresh);
-  window.addEventListener("storage", refresh);
+  const changed = (e: StorageEvent) => {
+    if (!e.key || e.key === "refresh" || e.key === "settings") refresh();
+  };
+  window.addEventListener("storage", changed);
   const id = window.setInterval(refresh, 15000);
   return () => {
     clearInterval(id);
     channel?.removeEventListener("message", refresh);
-    window.removeEventListener("storage", refresh);
+    window.removeEventListener("storage", changed);
   };
 }
 export async function records(
   action: "read" | "add" | "delete" | "clear" = "read",
   rows: Result[] = [],
 ) {
+  if (action === "add" && !rows.every(valid)) throw Error("Invalid result");
   const d = await db();
   return new Promise<Result[]>((resolve, reject) => {
     const tx = d.transaction(
@@ -67,10 +107,6 @@ export async function records(
     const s = tx.objectStore("runs");
     tx.onabort = () => reject(tx.error);
     if (action === "add") {
-      if (!rows.every(valid)) {
-        reject(new Error("Invalid result"));
-        return;
-      }
       for (const r of rows) {
         const req = s.add(r);
         req.onerror = (event) => {

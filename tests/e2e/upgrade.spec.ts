@@ -142,6 +142,10 @@ test("saved heats isolate seeds and switch back to legacy scores", async ({
   await board.goto("/leaderboard");
   await page.bringToFront();
   await page.clock.install();
+  await page.goto("/admin");
+  await page.getByLabel("Heat scoring").selectOption("v2");
+  page.once("dialog", (d) => d.accept());
+  await click(page, "Save configuration");
   await page.goto("/");
   await click(page, "Start game");
   await join(page, "Legacy");
@@ -160,6 +164,7 @@ test("saved heats isolate seeds and switch back to legacy scores", async ({
     competition: seed,
     id: "archive",
   };
+  delete archived.scoringVersion;
   delete rows[0].timeline;
   page.on("dialog", (d) => d.accept());
   await click(page, "Clear all competition data");
@@ -172,6 +177,12 @@ test("saved heats isolate seeds and switch back to legacy scores", async ({
   await expect(board.getByText("1 completed sessions")).toBeVisible();
   await expect(page.getByText(/2 ranked runs/)).toBeVisible();
   expect(await backup(page)).toContainEqual(archived);
+  await page.getByLabel("Heat scoring").selectOption("v3");
+  await click(page, "Save configuration");
+  await expect(board.getByText("0 completed sessions")).toBeVisible();
+  await page.getByLabel("Heat scoring").selectOption("v2");
+  await click(page, "Save configuration");
+  await expect(board.getByText("1 completed sessions")).toBeVisible();
   await page.getByLabel("Heat name").fill("Finals");
   await click(page, "Save configuration");
   await expect(board.getByText("0 completed sessions")).toBeVisible();

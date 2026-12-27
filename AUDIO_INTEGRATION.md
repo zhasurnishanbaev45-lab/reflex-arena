@@ -15,3 +15,11 @@ Upgrade audio only. Keep the current game mechanics, v2 competitive rules, data,
 - Ensure all audio files are copied into dist and included in the existing service worker asset precache. No external audio requests.
 - Preserve the current rules version (v2; audio is presentation only). The game must remain fully playable even if audio cannot initialize.
 - Add tests for cue selection/deduplication, mute, reset, and offline audio asset fetch/decode. Run lint, unit tests, build, and browser tests. Manually verify the sound on actual Mac hardware, including the loop seam and rapid hits. Document genuine use of JetBrains Air and any remaining limitations.
+
+## 3.4 recording map
+
+The existing eight supplied files remain unchanged. Community menu selection requests countdown.wav when unlocked. A short turn starts with countdown.wav or start.wav in Overdrive. round.wav marks subsequent stages. Correct inputs use hit.wav, every fifth completed combo uses streak.wav and mistakes use miss.wav. A confirmed nonfinal strike uses streak.wav, round.wav on a breach or start.wav on entering Overdrive. A directly committed finisher uses victory.wav. Operator approvals and TV stay silent. A buffer still loading may miss its cue. No cue delays the timer.
+
+Master volume defaults to 100%, followed by the existing music and effects settings. Hidden documents mute, effects stop on combat cleanup and the mixer retains the eight-voice limit. Multiple visible menu windows can still play their own music. Keep a single player window at the booth.
+
+Optional future owner-supplied, rights-cleared assets would be core-intro.wav, shield-impact.wav, shield-fracture.wav, breach.wav, overdrive.wav, core-collapse.wav and contribution-confirmed.wav. These are proposed recording names only. The application has no dependency on them.

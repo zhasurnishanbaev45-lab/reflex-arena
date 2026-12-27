@@ -1,3 +1,13 @@
+import { useStation, guardedRecovery, pendingHeat, writeHeat } from "./station";
+import { Progress } from "./community/Progress";
+import { CommunityDesk } from "./community/Desk";
+import { useOperator } from "./operator";
+import { Analysis } from "./Analysis";
+import { StudyDesk } from "./Playtest";
+import { Profile, History } from "./ProfileView";
+import { metrics } from "./profile";
+import { Share } from "./Challenges";
+import { Desk } from "./event/Desk";
 import { useState } from "react";
 import {
   Play,
@@ -20,7 +30,7 @@ import { type defaults, backup, today, competition } from "./storage";
 import type { Rival } from "./rival";
 import { parseHeat } from "./heats";
 import { Podium } from "./Podium";
-import { downloadCard, tip, breakdown } from "./card";
+import { formats, downloadCard, tip, breakdown } from "./card";
 export const instructions = [
   "Tap each glowing ring. Avoid the red ×.",
   "Watch the tiles, then repeat the sequence.",
@@ -159,7 +169,7 @@ export function Board({
             </article>
           ))}
           <p>{rows.length} completed sessions</p>
-          {!spectator && (
+          {!spectator && !id.startsWith("arena/") && (
             <button onClick={() => backup(rows)}>Export JSON</button>
           )}
         </div>
@@ -172,12 +182,20 @@ export function Report({
   rival,
   rows,
   practice,
+  friend,
+  controls,
+  eventName,
+  cup,
   go,
 }: {
   r: Result;
   rival?: Rival;
   rows: Result[];
   practice: boolean;
+  friend: boolean;
+  controls: string;
+  eventName?: string;
+  cup?: import("./event/model").Cup;
   go: (s: string) => void;
 }) {
   const player = playerKey(r.name);
@@ -189,23 +207,16 @@ export function Report({
   );
   const margin = r.total - (rival?.timeline[89] ?? 0);
   const delta = r.total - (best?.total ?? 0);
-  const rankLabel = practice
-    ? "Practice"
-    : pos
-      ? "Player Rank #" + pos
-      : "Unranked";
+  const rankLabel = friend
+    ? "Friend race · Unranked"
+    : practice
+      ? "Practice"
+      : pos
+        ? "Player Rank #" + pos
+        : "Unranked";
   const tier = tiers[thresholds.filter((t) => r.total >= t).length - 1];
-  function polygon(points: number[]) {
-    return points
-      .map((p, i) => {
-        const a = (i * Math.PI * 2) / 3;
-        return [
-          120 + Math.sin(a) * p * 0.095,
-          115 - Math.cos(a) * p * 0.095,
-        ].join(",");
-      })
-      .join(" ");
-  }
+  const [format, select] = useState<keyof typeof formats>("Classic");
+  const style = metrics(r).style;
   return (
     <>
       <div className="finishHead">
@@ -219,9 +230,9 @@ export function Report({
           {r.total} <span>/ 3000</span>
         </div>
       </div>
-      <p>
+      <p className={best && pos && delta > 0 ? "newBest" : ""}>
         {r.accuracy}% average accuracy{" "}
-        {!practice && pos
+        {!practice && !friend && pos
           ? best
             ? " · " +
               (delta > 0
@@ -246,39 +257,9 @@ export function Report({
         </div>
       )}
       <div className="split report">
-        <svg
-          viewBox="0 0 240 205"
-          aria-label="Round scores out of 1000"
-          role="img"
-        >
-          {[250, 500, 750, 1000].map((n) => (
-            <polygon
-              key={n}
-              points={polygon([n, n, n])}
-              stroke="#486890"
-              fill="none"
-            />
-          ))}
-          <polygon
-            points={polygon(r.points)}
-            fill="#42dfff66"
-            stroke="#43deff"
-            strokeWidth="3"
-          />
-          {["Signal", "Pattern", "Decision"].map((n, i) => (
-            <text
-              key={n}
-              x={[120, 199, 41][i]}
-              y={i ? 186 : 14}
-              textAnchor="middle"
-              fill="white"
-              fontSize="13"
-            >
-              {n}
-            </text>
-          ))}
-        </svg>
+        <Profile r={r} />
         <div>
+          <small>ROUND BREAKDOWN</small>
           {names.map((n, i) => (
             <article key={n}>
               <div>
@@ -286,17 +267,30 @@ export function Report({
                 <div>{breakdown(r)[i]}</div>
               </div>
               <strong>{r.points[i]}</strong>
+              {rival && (
+                <span className="versus">
+                  vs{" "}
+                  {rival.timeline[i * 30 + 29] -
+                    (rival.timeline[i * 30 - 1] ?? 0)}
+                </span>
+              )}
             </article>
           ))}
+          <p>
+            Memory · {r.stats[1].hits} sequences / {r.stats[1].tiles} tiles
+          </p>
+          <p>
+            Decision · {r.stats[2].hits}/45 matches / {r.stats[2].errors} errors
+          </p>
         </div>
       </div>
       <p className="tip">
-        <b>Next run</b> · {tip(r)}
+        <b>Next run</b> · {style?.tip ?? tip(r)}
       </p>
       <div className="row">
         <button className="primary" onClick={() => go("brief")}>
           <RotateCcw />
-          Replay
+          {friend ? "Rematch" : "Replay"}
         </button>
         <button onClick={() => go("name")}>
           <UserPlus />
@@ -306,15 +300,76 @@ export function Report({
           <Trophy />
           Leaderboard
         </button>
-        <button onClick={() => void downloadCard(r, rankLabel, tier)}>
+        <select
+          value={format}
+          aria-label="Card format"
+          onChange={(e) => select(e.target.value as keyof typeof formats)}
+        >
+          {Object.entries(formats).map(([name, [w, h]]) => (
+            <option key={name} value={name}>
+              {name} · {w} × {h}
+            </option>
+          ))}
+        </select>
+        <button
+          onClick={() =>
+            void downloadCard(
+              r,
+              rankLabel,
+              tier,
+              format,
+              controls,
+              eventName,
+              cup,
+            )
+          }
+        >
           <Download />
           Save PNG
         </button>
       </div>
+      <Analysis
+        r={r}
+        controls={controls}
+        mode={
+          friend
+            ? "Friend race"
+            : practice
+              ? "Practice"
+              : cup
+                ? "Tournament"
+                : "Ranked"
+        }
+      />
+      {!friend && !practice && (
+        <History r={r} rows={rows} controls={controls} />
+      )}
+      {!friend && (!practice || r.training) && <Progress name={r.name} />}
+      {!r.training && <Share cup={cup} r={r} controls={controls} />}
     </>
   );
 }
 type Pref = typeof defaults;
+function Station() {
+  const status = useStation();
+  return (
+    <div className="station">
+      <strong role="status">{status}</strong>
+      {status.startsWith("Heat save pending") && (
+        <button
+          onClick={() =>
+            void guardedRecovery(async () => {
+              const r = pendingHeat();
+              if (r) await writeHeat(r);
+            }).catch((e) => alert(String(e)))
+          }
+        >
+          Retry heat save
+        </button>
+      )}
+    </div>
+  );
+}
 export function Settings({
   p,
   set,
@@ -328,12 +383,15 @@ export function Settings({
   set: (p: Pref) => void;
   admin: boolean;
   all: Result[];
-  change: (action: "delete" | "clear" | "add", r: Result[]) => Promise<void>;
+  change: (
+    action: "delete" | "clear" | "add",
+    r: Result[],
+  ) => Promise<true | undefined>;
   go: (s: string) => void;
   full: () => void;
 }) {
   const [pin, enter] = useState(""),
-    [open, unlock] = useState(!p.pin),
+    { open, protectedMode, unlock, lock, setup } = useOperator(p.pin),
     [draft, edit] = useState(p);
   const [selected, select] = useState<Result[]>([]);
   const active = activeRuns(all, competition(p));
@@ -349,8 +407,13 @@ export function Settings({
       <form
         onSubmit={(ev) => {
           ev.preventDefault();
-          if (pin === p.pin) unlock(true);
-          else alert("Incorrect PIN");
+          enter("");
+          void unlock(pin)
+            .then((ok) => {
+              if (!ok) alert("Incorrect PIN");
+              else if (p.pin) set({ ...p, pin: "" });
+            })
+            .catch(() => alert("Operator storage unavailable"));
         }}
       >
         <h2>Operator PIN</h2>
@@ -368,6 +431,57 @@ export function Settings({
       <h2>{admin ? "Booth controls" : "Settings"}</h2>
       {admin && (
         <>
+          <p>
+            {protectedMode
+              ? "Supervised booth"
+              : "Personal mode · Admin unlocked"}
+          </p>
+          {protectedMode && <button onClick={lock}>Lock controls</button>}
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              const value = String(new FormData(form).get("code"));
+              form.reset();
+              if (
+                !confirm(
+                  value
+                    ? "Enable supervised booth with this PIN?"
+                    : "Return to personal mode without a PIN?",
+                )
+              )
+                return;
+              try {
+                await setup(value);
+                if (p.pin) set({ ...p, pin: "" });
+              } catch {
+                alert(
+                  "Cannot save PIN. Use 4–12 digits and enable local storage.",
+                );
+              }
+            }}
+          >
+            <label>
+              Booth PIN
+              <input
+                name="code"
+                type="password"
+                inputMode="numeric"
+                required={!protectedMode}
+                pattern="[0-9]{4,12}"
+              />
+            </label>
+            <button>
+              {protectedMode
+                ? "Change PIN · blank disables"
+                : "Enable supervised booth"}
+            </button>
+          </form>
+          <Station />
+          <CommunityDesk />
+          <Desk controls={p.controls} />
+          <StudyDesk />
+          <h3>Open heats</h3>
           <div className="heatStats">
             <small>
               {p.heat || "Open heat"} · S{p.rotation + 1}
@@ -397,13 +511,18 @@ export function Settings({
             </button>
             <button
               onClick={() => {
+                if (!confirm("Interrupt the current session?")) return;
                 localStorage.setItem("resetSession", crypto.randomUUID());
                 go("home");
               }}
             >
               Reset session
             </button>
-            <a href="/leaderboard" target="_blank" rel="noreferrer">
+            <a
+              href={import.meta.env.BASE_URL + "leaderboard/"}
+              target="_blank"
+              rel="noreferrer"
+            >
               Spectator display ↗
             </a>
           </div>
@@ -414,12 +533,15 @@ export function Settings({
                 return alert("Enter a competition and omit · from heat names.");
               const saved = {
                 ...draft,
+                pin: "",
                 event: draft.event.trim(),
                 heat: draft.heat.trim(),
               };
               set({
                 ...saved,
                 catalog: [...new Set([...history, competition(saved)])],
+                shake: p.shake,
+                master: p.master,
                 contrast: p.contrast,
                 reduced: p.reduced,
                 mute: p.mute,
@@ -435,13 +557,33 @@ export function Settings({
                 value=""
                 onChange={(e) => {
                   const h = parseHeat(e.target.value);
-                  if (h) edit({ ...draft, ...h });
+                  if (h)
+                    edit({
+                      ...draft,
+                      ...h,
+                      scoringVersion: h.scoringVersion === "v3" ? "v3" : "v2",
+                    });
                 }}
               >
                 <option value="">Select saved configuration</option>
                 {history.map((id) => (
                   <option key={id}>{id}</option>
                 ))}
+              </select>
+            </label>
+            <label>
+              Heat scoring
+              <select
+                value={draft.scoringVersion}
+                onChange={(e) =>
+                  edit({
+                    ...draft,
+                    scoringVersion: e.target.value === "v2" ? "v2" : "v3",
+                  })
+                }
+              >
+                <option value="v3">V3 · Competitive</option>
+                <option value="v2">V2 · Legacy</option>
               </select>
             </label>
             <label>
@@ -523,18 +665,20 @@ export function Settings({
                 onChange={(e) => edit({ ...draft, timeout: +e.target.value })}
               />
             </label>
-            <label>
-              Local PIN (optional)
-              <input
-                type="password"
-                value={draft.pin}
-                onChange={(e) => edit({ ...draft, pin: e.target.value })}
-              />
-            </label>
+
             <button>Save configuration</button>
           </form>
         </>
       )}
+      <label>
+        Master volume · {p.master}%
+        <input
+          type="range"
+          aria-label="Master volume"
+          value={p.master}
+          onChange={(e) => set({ ...p, master: +e.target.value })}
+        />
+      </label>
       <label>
         Effects volume · {p.volume}%
         <input
@@ -553,9 +697,16 @@ export function Settings({
           onChange={(e) => set({ ...p, music: +e.target.value })}
         />
       </label>
-      {(["mute", "contrast", "reduced"] as const).map((k, i) => (
+      {(["mute", "contrast", "reduced", "shake"] as const).map((k, i) => (
         <label key={k}>
-          {["Mute", "High contrast", "Reduce motion"][i]}
+          {
+            [
+              "Mute",
+              "High contrast",
+              "Reduce motion",
+              "Core shake · off with reduced motion",
+            ][i]
+          }
           <input
             type="checkbox"
             checked={p[k]}
@@ -582,6 +733,7 @@ export function Settings({
                 e.target.value = "";
                 if (!f) return;
                 try {
+                  if (f.size > 50000000) throw Error();
                   const data = JSON.parse(await f.text());
                   if (!Array.isArray(data)) throw Error();
                   await change("add", data);
@@ -626,7 +778,7 @@ export function Settings({
             className="danger"
             onClick={() => {
               if (
-                confirm("Permanently clear ALL competitions on this browser?")
+                confirm("Permanently clear open heat scores on this browser?")
               )
                 void change("clear", []);
             }}
@@ -635,7 +787,7 @@ export function Settings({
           </button>
         </>
       ) : (
-        <a href="/admin">Booth controls</a>
+        <a href={import.meta.env.BASE_URL + "admin/"}>Booth controls</a>
       )}
     </>
   );

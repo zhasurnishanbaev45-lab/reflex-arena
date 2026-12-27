@@ -38,7 +38,7 @@ async function finish(p: Page) {
     }
     await p.clock.fastForward(30100);
   }
-  await expect(p.getByText("/ 3000")).toBeVisible();
+  await expect(p.getByText("/ 3000", { exact: true })).toBeVisible();
 }
 test("offline ranked completion, live spectator, reload, export, restore and next player", async ({
   page,
@@ -153,7 +153,14 @@ test("booth competition settings and idle reset", async ({ page }) => {
   await click(page, "New player");
   await expect(page.getByText(/Finals .*Touch/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Practice" })).toHaveCount(0);
-  await page.clock.fastForward(16000);
+  // Wait for the player form to mount before jumping the virtual clock.
+  const alias = page.getByLabel("Nickname");
+  await alias.click();
+  await page.clock.fastForward(10000);
+  await alias.press("A");
+  await page.clock.fastForward(6000);
+  await expect(alias).toHaveValue("A");
+  await page.clock.fastForward(10000);
   await expect(page.getByText("Start game")).toBeVisible();
 });
 test("keyboard competition completes a sequence and selects matches", async ({
@@ -164,6 +171,7 @@ test("keyboard competition completes a sequence and selects matches", async ({
   const reference = new Engine(seed, 0);
   await page.clock.install();
   await page.goto("/admin");
+  await page.getByLabel("Heat scoring").selectOption("v2");
   await page.getByLabel("Seed date").fill("2026-12-26");
   await page.getByLabel("Ranked controls").selectOption("Mouse + keys");
   page.once("dialog", (d) => d.accept());
@@ -216,6 +224,8 @@ test.describe("tablet", () => {
             ];
         throw Error("no ring");
       });
+    await page.mouse.click(point[0], point[1]);
+    await expect(page.getByText("0 pts", { exact: true })).toBeVisible();
     await page.touchscreen.tap(point[0], point[1]);
     await expect(page.getByText(/^[1-9]\d* pts/)).toBeVisible();
   });
@@ -247,6 +257,7 @@ for (const controls of ["Mouse", "Touch"]) {
       expect(target.kind).toBe(2);
       await page.clock.install();
       await page.goto("/admin");
+      await page.getByLabel("Heat scoring").selectOption("v2");
       await page.getByLabel("Seed date").fill(date);
       await page.getByLabel("Ranked controls").selectOption(controls);
       page.once("dialog", (d) => d.accept());

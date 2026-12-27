@@ -1,6 +1,6 @@
 import { Ghost, Zap, Eye, MousePointer2, Crosshair } from "lucide-react";
 import { type Engine, rules } from "./game/engine";
-import { type Rival, rivalScore } from "./rival";
+import { type Rival, rivalScore, leadChanges } from "./rival";
 import { sum } from "./scoring";
 
 export function Race({
@@ -15,6 +15,7 @@ export function Race({
   const score = sum(e.points),
     other = rival ? rivalScore(rival, e.seconds) : 0,
     diff = score - other;
+  const changes = rival ? leadChanges(e.timeline, rival) : 0;
   const scale = Math.max(100, Math.ceil(Math.max(score, other) / 250) * 250);
   return (
     <aside className="race" aria-label="Live scores">
@@ -33,6 +34,11 @@ export function Race({
           </b>
         )}
       </div>
+      {rival && changes > 0 && (
+        <small className="swings" key={changes}>
+          {changes} lead {changes === 1 ? "change" : "changes"}
+        </small>
+      )}
       <div className="lanes">
         {[name, ...(rival ? [rival.name] : [])].map((n, i) => {
           const pts = i ? other : score;
@@ -128,6 +134,9 @@ export function Effects({ engine: e }: { engine: Engine }) {
           style={{ left: x / 6 + "%", top: y / 4.8 + "%" }}
         >
           {e.feedback > 0 ? "✓" : "×"}
+          {e.feedback > 0 && e.round !== 1 && (
+            <i aria-hidden className="sparks" />
+          )}
         </div>
       )}
       {e.round === 1 && e.flash >= 0 && (

@@ -5,9 +5,11 @@ import { parseHeat } from "./heats";
 export function Podium({
   rows,
   competition,
+  eventTitle,
 }: {
   rows: Result[];
   competition: string;
+  eventTitle?: string;
 }) {
   const config = parseHeat(competition),
     leader = rows[0];
@@ -31,10 +33,14 @@ export function Podium({
   return (
     <div className="podium">
       <div className="eventLine">
-        <h2>{config?.event ?? competition}</h2>
+        <h2>{eventTitle ?? config?.event ?? competition}</h2>
         <small>
           <Radio />
-          {config?.heat || "Open heat"} · S{(config?.rotation ?? 0) + 1}
+          {eventTitle
+            ? "LIVE ARENA"
+            : (config?.heat || "Open heat") +
+              " · S" +
+              ((config?.rotation ?? 0) + 1)}
         </small>
       </div>
       <div className="broadcast">

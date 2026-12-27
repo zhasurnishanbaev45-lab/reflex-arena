@@ -1,0 +1,15 @@
+# 3.1 defect and regression matrix
+
+The baseline is 4f532cb. Paths below refer to tests/unit and tests/e2e. Automated checks use synthetic records. See the [run report](testing-report-3.1.md) for failures and reruns.
+
+| ID | Reproduction and previous behavior | Cause | Correction | Verification | Residual limit |
+| --- | --- | --- | --- | --- | --- |
+| RA31-01 | Open a mouse ghost on a phone and tap a ring. Score stayed at zero. | Sender controls reached the ranked filter | Preserve original controls in RA1 and accept Any in friend play | challenge.spec passed both directions and assisted sender | Physical phone pending |
+| RA31-02 | Quit a one-attempt qualifier and restart indefinitely | Release deleted the seat without history | Count every committed start and persist DNF or occupied seat until reconciliation | event.test and event.spec cover blur, quit, reload, denial and audited restoration | Operator resolves crashed seats |
+| RA31-03 | Leave a finalist absent and try to complete | Required equal finish and finalist counts | Resolve attendance separately, exclude disqualified scores and permit no winner | event.test covers absent, promotion, disqualification and empty podium | No substitutions after final starts |
+| RA31-04 | Register during qualification or correct a public alias | Fixed cutoff and alias-only identity | Optional late registration and stable participant IDs with logged decisions | event.test and event.spec cover cutoff, moderation and public lineup | Old exports remain unchanged |
+| RA31-05 | Open admin without PIN or leave it open | No explicit booth lock and plaintext preference | Personal and supervised modes, local salted verifier, lock and idle timeout | safety.spec tests setup, wrong PIN, idle and route isolation | Device owner can change local storage |
+| RA31-06 | Export a challenge from an active qualifier | Unconditional encoder and public board export | Stage checks in codec, card and friend start, suppress public tournament JSON | event.test checks denial and release, event.spec checks board | Trusted operator backups and observed schedules remain sensitive |
+| RA31-07 | Abort a result write and reload | No retry buffer | Stage locally, retry against original seat and validate emergency recovery | safety.spec injected quota and abort, event.test verified idempotence | Both stores can fail, manual emergency review pending |
+| RA31-08 | Open legacy records with the new schema | Earlier backups lack participant and attempt history | Replay old records inside a version upgrade and reject future schemas | schema.spec rollback and retry, migration.spec actual 2.2 fixture, event.test schema 1 import | Missing historical interruptions cannot be recovered |
+| RA31-09 | Serve under /reflex-arena/ and open admin directly | Root URLs and rewrite dependency | Build-time base, directory indexes and scoped worker caches | paths.spec and qr.spec passed on root and nested Chrome builds | No public deployment or physical QR scan |

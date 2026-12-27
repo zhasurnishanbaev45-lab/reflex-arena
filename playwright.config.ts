@@ -1,22 +1,35 @@
 import { defineConfig } from "@playwright/test";
+const engine = process.env.FIREFOX
+  ? "firefox"
+  : process.env.WEBKIT
+    ? "webkit"
+    : "chromium";
+const port = process.env.ARENA_BASE
+  ? 4282
+  : process.env.FIREFOX
+    ? 4293
+    : process.env.WEBKIT
+      ? 4294
+      : 4291;
+const server = "http://localhost:" + port;
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 30000,
   workers: 1,
   use: {
     actionTimeout: 6000,
-    baseURL: "http://localhost:4173",
-    channel: process.env.WEBKIT ? undefined : "chrome",
+    baseURL: server,
+    channel: engine === "chromium" ? "chrome" : undefined,
   },
   projects: [
     {
-      name: process.env.WEBKIT ? "webkit" : "chrome",
-      use: { browserName: process.env.WEBKIT ? "webkit" : "chromium" },
+      name: engine === "chromium" ? "chrome" : engine,
+      use: { browserName: engine },
     },
   ],
   webServer: {
-    reuseExistingServer: true,
-    command: "npm run preview -- --port 4173 --strictPort",
-    url: "http://localhost:4173",
+    reuseExistingServer: false,
+    command: "npm run preview -- --port " + port + " --strictPort",
+    url: server + (process.env.ARENA_BASE || "/"),
   },
 });

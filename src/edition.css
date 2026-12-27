@@ -1,0 +1,426 @@
+.desk,
+.entry,
+.onAir,
+.ceremony,
+.lineup {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.desk,
+.entry {
+  padding: clamp(14px, 2vw, 28px);
+  border: 1px solid #315078;
+  border-top: 3px solid var(--cyan);
+  text-align: left;
+  background: #091a31;
+  border-radius: 12px;
+}
+.desk summary,
+.desk article {
+  padding: 12px 8px;
+}
+.desk details {
+  border-top: 1px solid var(--line);
+}
+.desk .row {
+  justify-content: flex-start;
+}
+.desk small,
+.entry small,
+.onAir small,
+.ceremony small {
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: var(--cyan);
+}
+.desk p,
+.entry p,
+.lineup span {
+  color: var(--sub);
+}
+.desk article,
+.lineup article {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 3px 0;
+}
+.desk article strong,
+.lineup strong {
+  color: var(--cyan);
+}
+.director {
+  position: absolute;
+  top: 3.6vh;
+  right: 11vw;
+  font-size: 0.8rem;
+  width: auto;
+  max-width: 36vw;
+}
+.spectator .onAir,
+.attract,
+.ceremony,
+.spectator .lineup {
+  font-size: clamp(18px, 2vw, 40px);
+  text-align: left;
+}
+.onAir {
+  border-left: 4px solid var(--cyan);
+  padding: 1.4em;
+  background: #08152c;
+  gap: 1em;
+}
+.onAir i {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--green);
+}
+.onAir h2,
+.attract h2,
+.ceremony h2 {
+  font: 900 1.65em var(--display);
+  text-transform: uppercase;
+}
+.onAir em {
+  float: right;
+}
+.duel,
+.ceremony > div {
+  display: flex;
+  gap: 2vw;
+}
+.duel section,
+.ceremony section {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.5em;
+  align-content: center;
+  background: #0b203c;
+  padding: 1em;
+  border-bottom: 3px solid var(--cyan);
+}
+.duel strong,
+.ceremony strong {
+  color: var(--cyan);
+  font: 900 2.8em var(--display);
+}
+.duel section + section {
+  border-color: var(--violet);
+}
+.duel section + section strong {
+  color: var(--violet);
+}
+.duel section + section progress::-webkit-progress-value {
+  background: var(--violet);
+}
+.ceremony section:first-child {
+  background: #302918;
+  border-color: var(--gold);
+}
+.ceremony section:first-child strong,
+.ceremony h2 {
+  color: var(--gold);
+}
+.ceremony section:nth-child(2) {
+  order: -1;
+}
+.ceremony section:not(:first-child) {
+  margin-top: 2em;
+  font-size: 0.82em;
+}
+.attract {
+  text-align: center;
+}
+.attract img {
+  width: 20%;
+}
+.desk .ceremony,
+.desk .onAir {
+  font-size: 1rem;
+}
+.desk .onAir h2 {
+  font-size: 1.1rem;
+}
+.desk .ceremony strong {
+  font-size: 1.6em;
+}
+.spectator .lineup {
+  width: min(90%, 1100px);
+  max-height: 62vh;
+  overflow: auto;
+}
+.spectator .lineup article {
+  font-size: inherit;
+}
+@media (max-width: 720px) {
+  .duel,
+  .ceremony > div {
+    flex-direction: column;
+  }
+  .ceremony section:nth-child(2) {
+    order: 0;
+  }
+  .ceremony section:not(:first-child) {
+    margin-top: 0;
+  }
+  .director {
+    right: 18vw;
+    top: 18px;
+  }
+  .desk label {
+    flex-wrap: wrap;
+  }
+}
+.share {
+  text-align: left;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.share summary {
+  color: var(--violet);
+  font-weight: bold;
+  padding: 10px 0;
+}
+.share > * {
+  margin: 10px 0;
+  max-width: 100%;
+}
+.share canvas {
+  width: min(330px, 100%);
+  display: block;
+}
+.versus {
+  color: var(--violet);
+}
+.summary .report {
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  align-items: start;
+}
+.profile svg {
+  width: 100%;
+  height: 220px;
+}
+.profile small,
+.report small {
+  font-weight: bold;
+  letter-spacing: 0.14em;
+  color: var(--cyan);
+  margin-bottom: 12px;
+}
+.report > div {
+  min-width: 0;
+}
+.report p {
+  font-size: 0.86rem;
+  margin: 10px 0;
+  color: var(--sub);
+}
+.profile p b {
+  color: white;
+}
+.telemetry {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.telemetry span {
+  font-size: 0.8rem;
+  color: var(--sub);
+}
+.telemetry b {
+  display: block;
+  font-size: 1rem;
+  color: white;
+}
+.summary .row select,
+.profile select,
+.director {
+  padding: 9px;
+  background: #102544;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: white;
+  width: auto;
+  font: inherit;
+}
+.summary .row select {
+  font-size: 0.85rem;
+  max-width: 100%;
+}
+.profile label strong {
+  color: var(--cyan);
+}
+@media (max-width: 720px) {
+  .summary .report {
+    grid-template-columns: 1fr;
+  }
+  .summary .row select {
+    grid-column: 1/-1;
+  }
+  .report article {
+    flex-wrap: wrap;
+  }
+}
+.warm {
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+.warm summary,
+.skip {
+  font-weight: 650;
+  color: var(--sub);
+}
+.skip {
+  border: 0;
+  background: transparent;
+}
+.warm button {
+  font-size: 1.6rem;
+  color: var(--cyan);
+  min-width: 62px;
+}
+.warm button:disabled {
+  color: var(--green);
+}
+.consent {
+  font-size: 0.88rem;
+  color: var(--sub);
+}
+.consent input {
+  flex: none;
+}
+.newBest,
+.recap {
+  color: var(--green);
+  animation: pop 0.24s ease-out;
+}
+.overlay .recap {
+  font:
+    700 clamp(13px, 1.6vw, 22px) "Space Grotesk Variable",
+    sans-serif;
+  letter-spacing: 0;
+}
+.sparks {
+  pointer-events: none;
+  position: absolute;
+  inset: 46%;
+  border-radius: 50%;
+  box-shadow:
+    0 -1.6em,
+    0 1.6em,
+    1.6em 0,
+    -1.6em 0;
+  animation: sparks 0.18s ease-out forwards;
+  opacity: 0;
+}
+@keyframes sparks {
+  from {
+    opacity: 1;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+.swings {
+  font-size: 13px;
+  color: var(--violet);
+  animation: pop 0.2s ease-out;
+}
+.lane span,
+.hero .eyebrow,
+footer span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.lane strong {
+  white-space: nowrap;
+}
+button:active:not(:disabled) {
+  filter: brightness(1.15);
+}
+button,
+summary {
+  touch-action: manipulation;
+}
+@media (max-width: 500px) {
+  .hero .help {
+    padding: 8px 3px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  .hero .row {
+    gap: 9px;
+  }
+  .summary .row button {
+    min-height: 46px;
+  }
+  .hero .eyebrow {
+    font-size: 10px;
+  }
+  .lane span {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sparks {
+    display: none;
+  }
+}
+@media (min-width: 1000px) {
+  .spectator .lineup article {
+    gap: 1.5em;
+  }
+  .onAir .duel b {
+    font-size: 1.35em;
+    overflow-wrap: anywhere;
+  }
+}
+.analysis .measure {
+  display: grid;
+  grid-template-columns: 9em minmax(30px, 1fr) 3em;
+  gap: 0.4em;
+  align-items: center;
+  margin: 0.5rem 0;
+  text-align: left;
+}
+.analysis meter {
+  width: 100%;
+}
+.analysis .timings {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  height: 80px;
+  border-bottom: 1px solid var(--sub);
+}
+.timings i {
+  flex: 1;
+  background: var(--cyan);
+}
+.analysis p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 440px) {
+  .analysis .measure {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 440px) {
+  header {
+    gap: 4px;
+    padding-inline: 3vw;
+  }
+  header nav button {
+    width: 40px;
+    padding-inline: 4px;
+  }
+  header .brand {
+    font-size: clamp(10px, 3vw, 12px);
+  }
+}

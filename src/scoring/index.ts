@@ -1,3 +1,5 @@
+import { scoreV3, ruleFor, type Input } from "./v3";
+import { verified } from "./proof";
 export const version = "v2";
 export const names = ["Signal Rush", "Pattern Recall", "Decision Storm"];
 export function random(seed: string) {
@@ -19,7 +21,7 @@ export const empty = () => ({
   tiles: 0,
   switches: [] as number[],
 });
-export type Stats = ReturnType<typeof empty>;
+export type Stats = ReturnType<typeof empty> & { early?: number };
 export function median(a: number[]) {
   const b = [...a].sort((x, y) => x - y);
   return b.length
@@ -70,6 +72,10 @@ export const tiers = [
 ];
 export const thresholds = [0, 750, 1500, 2100, 2600];
 export type Result = {
+  scoringVersion?: string;
+  controls?: string;
+  events?: Input[];
+  training?: number[];
   timeline?: number[];
   practice?: boolean;
   id: string;
@@ -92,10 +98,17 @@ export function valid(r: Result) {
   try {
     return (
       !!r &&
-      (r.version === version || r.version === "v1") &&
+      (r.version === "v3"
+        ? verified(r)
+        : (r.version === version || r.version === "v1") &&
+          (!r.scoringVersion || r.scoringVersion === r.version)) &&
       r.complete === true &&
       r.seed === r.competition &&
       !("practice" in r && r.practice) &&
+      Array.isArray(r.stats) &&
+      r.stats.length === 3 &&
+      Number.isInteger(r.stats[1].hits) &&
+      r.stats[1].hits >= 0 &&
       r.stats[0].hits + r.stats[0].miss === 36 &&
       r.stats[2].hits + r.stats[2].miss === 45 &&
       r.stats[1].longest <= 7 &&
@@ -114,8 +127,6 @@ export function valid(r: Result) {
       Number.isSafeInteger(r.time) &&
       r.time > 0 &&
       r.time < 8.64e15 &&
-      Array.isArray(r.stats) &&
-      r.stats.length === 3 &&
       Array.isArray(r.points) &&
       r.points.length === 3 &&
       r.stats.every(
@@ -128,7 +139,8 @@ export function valid(r: Result) {
               : Number.isSafeInteger(v) &&
                   Number(v) >= 0 &&
                   Number(v) <= 100000;
-          }) && score(i, s) === r.points[i],
+          }) &&
+          (r.version === "v3" ? scoreV3(i, s) : score(i, s)) === r.points[i],
       ) &&
       sum(r.points) === r.total &&
       median(r.stats[0].times) === r.median &&
@@ -154,7 +166,7 @@ export const playerKey = (name: string) => name.trim().toLowerCase();
 
 export function activeRuns(rows: Result[], competition: string) {
   return rows.filter(
-    (r) => r.version === version && r.competition === competition,
+    (r) => r.version === ruleFor(competition) && r.competition === competition,
   );
 }
 
