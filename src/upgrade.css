@@ -1,0 +1,629 @@
+:root {
+  --violet: #c0a1ff;
+  --gold: #ffda84;
+  font-variant-numeric: tabular-nums;
+}
+.challenge,
+small,
+.match,
+.cue,
+.cue span,
+.lane > div,
+.finishHead,
+.eventLine,
+.place,
+.podium h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.challenge {
+  justify-content: center;
+  color: var(--violet);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.hero:has(.challenge) p {
+  margin-bottom: 1.6vh;
+}
+.hero .challenge {
+  margin-bottom: 3.2vh;
+  text-shadow: 0 2px 5px #000;
+}
+.shell:has(.playLayout) {
+  background:
+    radial-gradient(ellipse at 48% 18%, #0e2446, transparent 74%), #040b18;
+}
+.playLayout {
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3vw;
+  width: 100%;
+  padding: 0 2vw;
+}
+.game {
+  margin: 0;
+  width: min(62vw, calc((100svh - 205px) * 1.25), 1000px);
+}
+.game h2 {
+  font-size: clamp(22px, 3.7vh, 44px);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.hud b {
+  font-size: clamp(17px, 2.3vh, 26px);
+  color: var(--cyan);
+}
+.hud .repeat {
+  color: var(--green);
+}
+.hud strong {
+  font: 900 22px var(--display);
+}
+.game progress {
+  height: 5px;
+  border: 0;
+  background: var(--line);
+}
+progress::-webkit-progress-bar {
+  background: var(--line);
+}
+progress::-webkit-progress-value {
+  background: var(--cyan);
+}
+.field {
+  background-color: #09192d;
+  background-image:
+    radial-gradient(#274666 1px, transparent 1.2px),
+    radial-gradient(#0f2847, #061126);
+  background-size:
+    28px 28px,
+    100% 100%;
+  box-shadow: 0 14px 65px #01081780;
+}
+.overlay {
+  background: #081428df;
+  gap: 18px;
+  color: var(--cyan);
+  font-size: clamp(52px, 10vh, 122px);
+  text-shadow: 0 0 35px #00cfff55;
+}
+.overlay small {
+  justify-content: center;
+  color: white;
+}
+.rail {
+  width: clamp(280px, 25vw, 440px);
+  display: grid;
+  gap: 14px;
+}
+.race,
+.cue,
+.heatStats {
+  background: #0d1d34;
+  border: 1px solid #2b4567;
+  border-radius: 16px;
+  padding: clamp(15px, 1.6vw, 30px);
+}
+.match,
+.cue,
+.lane > div,
+.finishHead,
+.eventLine,
+.podium h3 {
+  justify-content: space-between;
+}
+.match {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.match small,
+.champ small {
+  letter-spacing: 0.12em;
+}
+.match small,
+.behind,
+.lane:nth-child(2),
+.lane:nth-child(2) strong {
+  color: var(--violet);
+}
+.lanes {
+  display: grid;
+  gap: 24px;
+  margin-top: 24px;
+}
+.lane {
+  color: var(--cyan);
+  font-size: clamp(16px, 1.2vw, 22px);
+  font-weight: 700;
+}
+.lane span,
+.playName {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.lane strong {
+  font: 900 clamp(15px, 1.25vw, 25px) var(--display);
+  white-space: nowrap;
+  animation: pop 0.23s ease-out;
+}
+.track {
+  background: #20354d;
+  overflow: hidden;
+  height: 10px;
+  margin-top: 10px;
+  transform: skew(-14deg);
+}
+.track div {
+  height: 100%;
+  background: currentColor;
+  transition: width 0.32s ease-out;
+  box-shadow: 0 0 16px currentColor;
+}
+.cue {
+  font-size: clamp(14px, 1vw, 20px);
+  font-weight: 700;
+}
+.cue span {
+  gap: 5px;
+  animation: pop 0.25s ease-out;
+}
+.cue svg {
+  color: var(--cyan);
+}
+.steps {
+  display: flex;
+  gap: 4px;
+}
+.steps i {
+  background: #405876;
+  height: 10px;
+  width: 11px;
+  border-radius: 3px;
+}
+.steps .done {
+  background: var(--green);
+}
+.steps .watching {
+  background: var(--cyan);
+}
+.impact,
+.pulseTile,
+.reward,
+.ruleSplash {
+  position: absolute;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+.impact,
+.pulseTile {
+  transform: translate(-50%, -50%);
+  border: 3px solid currentColor;
+  animation: burst 190ms ease-out;
+}
+.impact {
+  font-size: clamp(24px, 3vw, 48px);
+  width: 14%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #061126d9;
+}
+.pulseTile {
+  color: #a6faff;
+  width: 23%;
+  aspect-ratio: 1;
+  border-radius: 11%;
+  animation: tile 0.43s ease-out;
+  box-shadow: 0 0 26px #41dfff88;
+}
+.reward,
+.ruleSplash {
+  inset: 0;
+  background: #060e21ce;
+  align-content: center;
+  font-size: clamp(20px, 3vw, 42px);
+  animation: appear 0.14s ease-out;
+}
+.ruleSplash {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.ruleSplash em {
+  font: 700 clamp(62px, 9vh, 108px) sans-serif;
+}
+@keyframes burst {
+  from {
+    transform: translate(-50%, -50%) scale(0.9);
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0.6;
+    transform: translateY(3px);
+  }
+}
+@keyframes tile {
+  from {
+    opacity: 0.5;
+    transform: translate(-50%, -50%) scale(0.89);
+  }
+}
+.summary {
+  width: min(94%, 900px);
+  gap: 12px;
+  padding: clamp(16px, 2vh, 34px) clamp(16px, 3vw, 42px);
+}
+.summary .back {
+  min-height: 28px;
+}
+.finishHead {
+  text-align: left;
+  flex-wrap: wrap;
+}
+.finishHead h2 {
+  margin-top: 6px;
+  font-size: clamp(23px, 2.3vw, 36px);
+}
+.finishHead .score {
+  animation: appear 0.45s ease;
+  font-size: clamp(29px, 3.7vw, 60px);
+  text-shadow: 0 0 26px #00caff45;
+}
+.summary .tip {
+  background: #0c203c;
+  border-left: 3px solid var(--cyan);
+  width: 100%;
+  padding: 10px 14px;
+  text-align: left;
+}
+.tip b {
+  color: white;
+}
+.summary .row button {
+  padding: 11px 15px;
+}
+.report article strong {
+  font: 900 20px var(--display);
+}
+.report article {
+  padding: 10px 14px;
+}
+.report polygon:last-of-type {
+  animation: expand 0.6s ease-out;
+  transform-origin: 120px 115px;
+}
+@keyframes expand {
+  from {
+    transform: scale(0);
+  }
+}
+.heatStats {
+  text-align: left;
+}
+.heatStats h3 {
+  margin: 0.6em 0;
+}
+label select {
+  max-width: 55%;
+}
+.spectator {
+  width: min(94%, 1700px);
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.podium {
+  text-align: left;
+  font-size: clamp(16px, 2.3vh, 30px);
+}
+.eventLine {
+  margin-bottom: 2vh;
+}
+.eventLine h2 {
+  font-size: clamp(22px, 3.7vh, 46px);
+}
+.eventLine small {
+  color: var(--green);
+}
+.broadcast {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 2vw;
+}
+.broadcast section {
+  min-width: 0;
+}
+.podium h3 {
+  font-size: 1em;
+  margin: 0 0 1.5vh;
+}
+.podium h3 span,
+.place span,
+.champ strong span {
+  color: var(--sub);
+  font-size: 0.8em;
+  font-weight: 500;
+}
+.place {
+  border-radius: 9px;
+  padding: 0 1.3vw;
+  background: #0d1c33ef;
+  min-height: 5.6vh;
+  margin-bottom: 0.55vh;
+  border: 1px solid #253e5c;
+}
+.place b {
+  flex: 1;
+}
+.place strong {
+  font: 900 0.92em var(--display);
+  width: 5em;
+  text-align: right;
+}
+.place span:first-child {
+  width: 2em;
+}
+.place:first-of-type:not(.recent) {
+  color: var(--gold);
+  border-color: #cda354;
+}
+.champ {
+  border: 1px solid #2975ac;
+  background: linear-gradient(120deg, #112e55, #0d1834);
+  padding: 3vh 2vw;
+  border-radius: 15px;
+  margin-bottom: 3vh;
+}
+.champ small {
+  color: var(--gold);
+  font-size: 0.75em;
+}
+.champ b {
+  display: block;
+  margin: 1.8vh 0;
+  font-size: 1.45em;
+}
+.champ strong {
+  font: 900 1.85em var(--display);
+}
+.champ strong span {
+  font-size: 0.48em;
+}
+.record {
+  border-color: var(--gold);
+  box-shadow: 0 0 45px #ffda8433;
+  animation: appear 0.4s;
+}
+.record small {
+  font-size: 1em;
+}
+@media (max-width: 950px) and (min-height: 521px) {
+  .playLayout {
+    flex-direction: column-reverse;
+    gap: 12px;
+  }
+  .game,
+  .rail {
+    width: min(94vw, calc((100svh - 330px) * 1.25));
+  }
+  .rail {
+    gap: 6px;
+    min-width: min(94vw, 320px);
+  }
+  .race,
+  .cue {
+    padding: 10px 12px;
+  }
+  .cue {
+    min-height: 39px;
+  }
+  .lanes {
+    gap: 16px;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 10px;
+  }
+  .lane {
+    font-size: 13px;
+  }
+  .lane > div {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .lane strong {
+    font-size: 14px;
+  }
+  .match {
+    padding-bottom: 6px;
+    font-size: 14px;
+  }
+  .track {
+    height: 6px;
+    margin-top: 5px;
+  }
+  .playName {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .broadcast {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .eventLine {
+    display: grid;
+  }
+  .place,
+  .champ {
+    padding: 10px;
+  }
+  .summary .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .summary .row button {
+    font-size: 14px;
+    padding: 10px 6px;
+    gap: 6px;
+  }
+  .report svg {
+    height: 140px;
+  }
+  .summary .report {
+    gap: 8px;
+  }
+  .panel.tutorial {
+    gap: 10px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .playLayout {
+    gap: 1vw;
+  }
+  .game {
+    display: flex;
+    flex-direction: column;
+    width: min(61vw, calc((100svh - 142px) * 1.25));
+    gap: 3px;
+  }
+  .game h2,
+  .hud b,
+  .hud strong {
+    font-size: 14px;
+  }
+  .game button {
+    min-height: 40px;
+    padding: 4px;
+  }
+  .game small,
+  .game button,
+  .playName {
+    font-size: 12px;
+  }
+  .rail {
+    width: 31vw;
+    gap: 5px;
+  }
+  .race,
+  .cue {
+    padding: 7px;
+  }
+  .match,
+  .lane,
+  .cue {
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .lanes {
+    margin-top: 8px;
+    gap: 8px;
+  }
+  .lane strong {
+    font-size: 12px;
+  }
+}
+.shell.still * {
+  transition: none !important;
+  animation: none !important;
+}
+.count {
+  animation: count 0.24s ease-out;
+}
+@keyframes count {
+  from {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+}
+.preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 106px;
+  flex-shrink: 0;
+  font-size: 29px;
+  color: var(--cyan);
+}
+.preview i {
+  font-size: 16px;
+  width: 28px;
+  padding: 4px 0;
+  text-align: center;
+  border: 1px solid var(--cyan);
+  border-radius: 6px;
+  font-style: normal;
+  animation: blinkTile 3s infinite;
+}
+.preview i:nth-child(2) {
+  animation-delay: 0.46s;
+}
+.preview i:nth-child(3) {
+  animation-delay: 0.92s;
+}
+.preview span:only-of-type,
+.preview span:first-child {
+  font-weight: bold;
+}
+article:nth-of-type(3) .preview span:nth-child(2) {
+  color: var(--sub);
+}
+@keyframes blinkTile {
+  0%,
+  18%,
+  100% {
+    background: transparent;
+    color: var(--cyan);
+  }
+  3%,
+  14% {
+    background: var(--cyan);
+    color: var(--bg);
+  }
+}
+@media (max-width: 720px) {
+  .preview {
+    width: 72px;
+    font-size: 21px;
+    gap: 3px;
+  }
+  .preview i {
+    font-size: 13px;
+  }
+  .tutorial article {
+    font-size: 15px;
+  }
+  .tutorial article div div {
+    font-size: 14px;
+  }
+}
+@media (max-height: 800px) and (min-width: 800px) {
+  .shell:has(.summary, .tutorial) header,
+  .shell:has(.summary, .tutorial) footer {
+    padding-block: 1vh;
+  }
+  .summary,
+  .tutorial {
+    gap: 10px;
+    padding-block: 16px;
+  }
+  .report svg {
+    max-height: 190px;
+  }
+}
+@media (min-width: 950px) {
+  .eventLine h2 {
+    font-size: min(3.7vh, 2.1vw);
+  }
+  .eventLine small {
+    font-size: min(1.6vh, 1vw);
+  }
+}
